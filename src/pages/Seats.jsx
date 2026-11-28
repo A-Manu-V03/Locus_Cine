@@ -1,168 +1,187 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { getTickets, saveTicket } from "../data/tickets";
+import Header from '../components/Header'
+import SeatMap from '../components/SeatMap'
+import { movies } from '../data/movies'
+import { obterAssentosSessao } from '../data/purchases'
+import { precoIngresso } from '../data/seats'
+
+const formatarMoeda = (valor) =>
+  valor.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  })
 
 function Seats() {
-  const { movieId, time } = useParams();
-  const { user } = useAuth();
+  const { movieId, time } = useParams()
+  const filme = movies.find((movie) => String(movie.id) === movieId)
+  const sessaoValida = filme?.sessions.includes(time)
 
-  const [selecionados, setSelecionados] = useState([]);
-  const [ocupados, setOcupados] = useState([]);
-  const [mensagem, setMensagem] = useState("");
-
-  const fileiras = ["A", "B", "C", "D", "E"];
-  const quantidade = 8;
-
-  const sessao = {
-    movieId: Number(movieId),
-    time: decodeURIComponent(time),
-  };
-
-  function atualizarOcupados() {
-    const ingressos = getTickets();
-
-    const ingressosDaSessao = ingressos.filter(
-      (ticket) =>
-        String(ticket.movieId) === String(sessao.movieId) &&
-        ticket.time === sessao.time
-    );
-
-    setOcupados(
-      ingressosDaSessao.flatMap((ticket) => ticket.seats)
-    );
-  }
-
-  useEffect(() => {
-    atualizarOcupados();
-  }, [movieId, time]);
-
-  function selecionarAssento(assento) {
-    if (ocupados.includes(assento)) return;
-
-    setMensagem("");
-
-    setSelecionados((atuais) =>
-      atuais.includes(assento)
-        ? atuais.filter((item) => item !== assento)
-        : [...atuais, assento]
-    );
-  }
-
-  function confirmarCompra() {
-    if (selecionados.length === 0) {
-      setMensagem("Selecione pelo menos um assento.");
-      return;
-    }
-
-    if (!user) {
-      setMensagem("Faça login para confirmar sua compra.");
-      return;
-    }
-
-    const ingresso = {
-      id: Date.now(),
-      email: user.email,
-      movieId: sessao.movieId,
-      time: sessao.time,
-      seats: selecionados,
-    };
-
-    const salvo = saveTicket(ingresso);
-
-    if (!salvo) {
-      atualizarOcupados();
-      setSelecionados([]);
-      setMensagem(
-        "Um dos assentos já foi vendido. Escolha novamente."
-      );
-      return;
-    }
-
-    atualizarOcupados();
-    setSelecionados([]);
-    setMensagem("Compra confirmada com sucesso!");
+  if (!filme || !sessaoValida) {
+    return (
+      <div className="min-h-screen bg-fundo">
+        <Header />
+        <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+          <h1 className="font-titulo text-3xl text-dourado">
+            Sessão indisponível
+          </h1>
+          <p className="mt-4 text-suave">
+            O filme ou horário informado não foi encontrado.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 inline-block text-turquesa underline"
+          >
+            Voltar ao catálogo
+          </Link>
+        </main>
+      </div>
+    )
   }
 
   return (
-    <main className="min-h-screen bg-fundo p-6 text-white md:p-10">
-      <h1 className="mb-4 text-center font-titulo text-3xl text-turquesa">
-        Escolha seus assentos
-      </h1>
-
-      <p className="mb-8 text-center text-suave">
-        Filme: {movieId} | Sessão: {sessao.time}
-      </p>
-
-      <div className="mx-auto mb-10 max-w-2xl">
-        <div className="mb-8 rounded-t-full border-t-4 border-turquesa py-3 text-center text-suave">
-          TELA DO CINEMA
-        </div>
-
-        <div className="space-y-3">
-          {fileiras.map((fileira) => (
-            <div key={fileira} className="flex justify-center gap-2">
-              {Array.from({ length: quantidade }, (_, i) => {
-                const assento = `${fileira}${i + 1}`;
-                const estaOcupado = ocupados.includes(assento);
-                const estaSelecionado = selecionados.includes(assento);
-
-                return (
-                  <button
-                    key={assento}
-                    disabled={estaOcupado}
-                    onClick={() => selecionarAssento(assento)}
-                    className={`h-9 w-9 rounded-t-lg text-xs font-bold sm:h-11 sm:w-11 ${
-                      estaOcupado
-                        ? "cursor-not-allowed bg-red-700"
-                        : estaSelecionado
-                        ? "bg-turquesa text-gray-900"
-                        : "bg-gray-500 hover:bg-gray-400"
-                    }`}
-                  >
-                    {assento}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mb-8 flex flex-wrap justify-center gap-6 text-sm">
-        <span>⬜ Disponível</span>
-        <span>🟦 Selecionado</span>
-        <span>🟥 Ocupado</span>
-      </div>
-
-      <div className="text-center">
-        <p className="mb-4 text-lg">
-          Assentos selecionados:{" "}
-          {selecionados.length > 0
-            ? selecionados.join(", ")
-            : "Nenhum"}
-        </p>
-
-        <p className="mb-6 text-suave">
-          Total: R$ {(selecionados.length * 30).toFixed(2)}
-        </p>
-
-        <button
-          onClick={confirmarCompra}
-          className="rounded-lg bg-turquesa px-8 py-3 font-bold text-gray-900 hover:opacity-90"
-        >
-          Confirmar compra
-        </button>
-
-        {mensagem && (
-          <p className="mt-4 text-sm text-turquesa">
-            {mensagem}
-          </p>
-        )}
-      </div>
-    </main>
-  );
+    <SelecaoAssentos
+      key={`${movieId}-${time}`}
+      filme={filme}
+      movieId={movieId}
+      time={time}
+    />
+  )
 }
 
-export default Seats;
+function SelecaoAssentos({ filme, movieId, time }) {
+  const navigate = useNavigate()
+  const [selecionados, setSelecionados] = useState([])
+  const [assentosSessao] = useState(() =>
+    obterAssentosSessao(movieId, time),
+  )
+
+  const quantidade = selecionados.length
+  const valorTotal = quantidade * precoIngresso
+
+  function alternarAssento(assento) {
+    if (assento.ocupado) return
+
+    setSelecionados((anteriores) =>
+      anteriores.includes(assento.id)
+        ? anteriores.filter((id) => id !== assento.id)
+        : [...anteriores, assento.id],
+    )
+  }
+
+  function continuarParaCheckout() {
+    navigate(`/checkout/${movieId}/${time}`, {
+      state: { selecionados },
+    })
+  }
+
+  return (
+    <div className="min-h-screen bg-fundo">
+      <Header />
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+        <Link
+          to="/"
+          className="inline-block text-sm text-turquesa hover:underline"
+        >
+          ← Voltar ao catálogo
+        </Link>
+
+        <section className="mt-8 border-b border-dourado/30 pb-8">
+          <p className="mb-3 text-xs uppercase tracking-widest text-dourado">
+            01 — Seleção de assentos
+          </p>
+          <h1 className="font-titulo text-3xl sm:text-4xl lg:text-5xl">
+            {filme.title}
+          </h1>
+          <p className="mt-4 text-sm text-suave">
+            Sessão das {time} · {filme.duration} min
+          </p>
+          <p className="mt-2 text-sm text-turquesa">{filme.genre}</p>
+        </section>
+
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="min-w-0">
+            <h2 className="mb-3 font-titulo text-xl md:text-2xl">
+              Escolha seus assentos
+            </h2>
+            <p className="mb-10 text-sm text-suave">
+              Selecione os lugares que deseja reservar.
+            </p>
+            <SeatMap
+              assentos={assentosSessao}
+              selecionados={selecionados}
+              aoSelecionar={alternarAssento}
+            />
+          </section>
+
+          <aside className="h-fit border border-dourado/30 bg-painel p-5 sm:p-6">
+            <p className="mb-3 text-xs uppercase tracking-widest text-dourado">
+              Sua seleção
+            </p>
+            <h2 className="font-titulo text-2xl">Resumo da compra</h2>
+
+            <div className="mt-6 border-b border-borda pb-5">
+              <p className="text-sm text-suave">Filme</p>
+              <p className="mt-1 text-texto">{filme.title}</p>
+              <p className="mt-4 text-sm text-suave">Horário</p>
+              <p className="mt-1 text-texto">{time}</p>
+            </div>
+
+            <div
+              className="border-b border-borda py-5"
+              aria-live="polite"
+            >
+              <p className="text-sm text-suave">Assentos selecionados</p>
+              {quantidade > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[...selecionados].sort().map((id) => (
+                    <span
+                      key={id}
+                      className="border border-turquesa/40 px-3 py-1 text-sm text-turquesa"
+                    >
+                      {id}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-suave">
+                  Nenhum assento selecionado.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-3 py-5">
+              <div className="flex justify-between text-sm">
+                <span className="text-suave">Quantidade</span>
+                <span>{quantidade}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-suave">Valor unitário</span>
+                <span>{formatarMoeda(precoIngresso)}</span>
+              </div>
+              <div className="flex items-center justify-between border-t border-dourado/30 pt-4">
+                <span>Valor total</span>
+                <strong className="text-xl text-turquesa">
+                  {formatarMoeda(valorTotal)}
+                </strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={quantidade === 0}
+              onClick={continuarParaCheckout}
+              className="min-h-12 w-full cursor-pointer bg-turquesa px-4 py-3 font-medium text-fundo transition-colors hover:bg-turquesa/80 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Continuar para pagamento
+            </button>
+          </aside>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default Seats

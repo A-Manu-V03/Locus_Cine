@@ -1,77 +1,112 @@
+import { Link } from 'react-router-dom'
 
-import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { getTickets } from "../data/tickets";
-import movies from "../data/movies";
+import Header from '../components/Header'
+import { useAuth } from '../context/AuthContext'
+import { listarComprasUsuario } from '../data/purchases'
+import { movies } from '../data/movies'
 
 function MeusIngressos() {
-  const { user } = useAuth();
-  const [ingressos, setIngressos] = useState([]);
-
-  useEffect(() => {
-    const todosIngressos = getTickets();
-
-    const meusIngressos = todosIngressos.filter(
-      (ticket) => ticket.email === user?.email
-    );
-
-    setIngressos(meusIngressos);
-  }, [user]);
+  const { user } = useAuth()
+  const ingressos = listarComprasUsuario(user?.email)
+    .slice()
+    .sort((a, b) => (b.dataCompra ?? '').localeCompare(a.dataCompra ?? ''))
 
   return (
-    <main className="min-h-screen bg-fundo p-6 text-white md:p-10">
-      <h1 className="mb-8 text-center font-titulo text-3xl text-turquesa">
-        Meus Ingressos
-      </h1>
+    <div className="min-h-screen bg-fundo">
+      <Header />
 
-      {ingressos.length === 0 ? (
-        <p className="text-center text-suave">
-          Você ainda não possui ingressos comprados.
-        </p>
-      ) : (
-        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-          {ingressos.map((ingresso) => {
-            const filme = movies.find(
-              (movie) => movie.id === Number(ingresso.movieId)
-            );
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+        <Link
+          to="/"
+          className="text-sm text-turquesa hover:underline"
+        >
+          ← Voltar ao catálogo
+        </Link>
 
-            if (!filme) return null;
+        <section className="mt-8 border-b border-dourado/30 pb-8">
+          <p className="mb-3 text-xs uppercase tracking-widest text-dourado">
+            Sua conta
+          </p>
+          <h1 className="font-titulo text-3xl text-turquesa md:text-5xl">
+            Meus ingressos
+          </h1>
+          <p className="mt-4 text-sm text-suave">
+            Histórico de compras associado a {user?.email}.
+          </p>
+        </section>
 
-            return (
-              <article
-                key={ingresso.id}
-                className="flex gap-4 rounded-xl bg-[#202b35] p-4"
-              >
-                <img
-                  src={filme.imagem}
-                  alt={filme.titulo}
-                  className="h-40 w-28 rounded-lg object-cover"
-                />
+        {ingressos.length === 0 ? (
+          <p className="border-b border-dourado/30 py-10 text-sm text-suave">
+            Você ainda não possui ingressos comprados.
+          </p>
+        ) : (
+          <div className="mt-8 space-y-6">
+            {ingressos.map((ingresso) => {
+              const filme = movies.find(
+                (movie) => movie.id === ingresso.movieId,
+              )
 
-                <div>
-                  <h2 className="mb-3 text-xl font-bold text-turquesa">
-                    {filme.titulo}
-                  </h2>
+              return (
+                <article
+                  key={ingresso.id}
+                  className="grid gap-5 border-b border-dourado/30 pb-6 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-8"
+                >
+                  {filme && (
+                    <img
+                      src={filme.poster}
+                      alt={`Pôster do filme ${filme.title}`}
+                      className="aspect-[2/3] w-32 border border-borda object-cover"
+                      loading="lazy"
+                    />
+                  )}
 
-                  <p className="mb-2">
-                    Sessão: {ingresso.time}
-                  </p>
-
-                  <p className="mb-2">
-                    Assentos: {ingresso.seats.join(", ")}
-                  </p>
-
-                  <p className="text-sm text-suave">
-                    Comprador: {ingresso.email}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
-    </main>
-  );
+                  <div className="min-w-0">
+                    <h2 className="font-titulo text-xl text-turquesa md:text-2xl">
+                      {ingresso.filme}
+                    </h2>
+                    <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                      <div>
+                        <dt className="text-suave">Sessão</dt>
+                        <dd className="mt-1">{ingresso.horario}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-suave">Assentos</dt>
+                        <dd className="mt-1">
+                          {ingresso.assentos.join(', ')}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-suave">Total</dt>
+                        <dd className="mt-1">
+                          {ingresso.valorTotal.toLocaleString('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL',
+                          })}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-suave">Pagamento</dt>
+                        <dd className="mt-1">
+                          {ingresso.pagamento === 'pix'
+                            ? 'PIX'
+                            : ingresso.pagamento === 'cartao'
+                              ? 'Cartão'
+                              : 'Registro anterior'}
+                        </dd>
+                      </div>
+                    </dl>
+                    <p className="mt-4 break-all text-xs text-suave">
+                      Pedido: {ingresso.id}
+                    </p>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  )
 }
 
-export default MeusIngressos;
+export default MeusIngressos

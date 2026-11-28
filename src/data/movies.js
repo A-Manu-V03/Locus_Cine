@@ -1,59 +1,64 @@
+const sessions = ['14:00', '16:30', '19:00', '21:30']
 
-const movies = [
+export const movies = [
   {
     id: 1,
-    titulo: "Além do Horizonte",
-    genero: "Aventura",
-    duracao: "120 min",
-    classificacao: "12 anos",
-    imagem: "/images/alem-do-horizonte.jpg",
-    sinopse: "Uma jornada inesperada em busca de um mundo desconhecido."
+    title: 'Além do Horizonte',
+    genre: 'Aventura',
+    duration: 120,
+    rating: '12',
+    synopsis: 'Uma jornada inesperada em busca de um mundo desconhecido.',
+    poster: '/images/alem-do-horizonte.jpg',
+    sessions,
   },
   {
     id: 2,
-    titulo: "O Último Verão",
-    genero: "Romance",
-    duracao: "105 min",
-    classificacao: "12 anos",
-    imagem: "/images/o-ultimo-verao.jpg",
-    sinopse: "Dois jovens se conhecem durante uma viagem inesquecível."
+    title: 'O Último Verão',
+    genre: 'Romance',
+    duration: 105,
+    rating: '12',
+    synopsis: 'Dois jovens se conhecem durante uma viagem inesquecível.',
+    poster: '/images/o-ultimo-verao.jpg',
+    sessions,
   },
   {
     id: 3,
-    titulo: "Código Fantasma",
-    genero: "Ficção científica",
-    duracao: "130 min",
-    classificacao: "14 anos",
-    imagem: "/images/codigo-fantasma.jpg",
-    sinopse: "Um programador descobre um segredo capaz de mudar o futuro."
+    title: 'Código Fantasma',
+    genre: 'Ficção científica',
+    duration: 130,
+    rating: '14',
+    synopsis: 'Um programador descobre um segredo capaz de mudar o futuro.',
+    poster: '/images/codigo-fantasma.jpg',
+    sessions,
   },
   {
     id: 4,
-    titulo: "A Casa das Sombras",
-    genero: "Terror",
-    duracao: "98 min",
-    classificacao: "16 anos",
-    imagem: "/images/casa-das-sombras.jpg",
-    sinopse: "Uma família encontra mistérios assustadores em uma casa antiga."
+    title: 'A Casa das Sombras',
+    genre: 'Terror',
+    duration: 98,
+    rating: '16',
+    synopsis: 'Uma família encontra mistérios assustadores em uma casa antiga.',
+    poster: '/images/casa-das-sombras.jpg',
+    sessions,
   },
   {
     id: 5,
-    titulo: "Missão Impossível: Resgate",
-    genero: "Ação",
-    duracao: "115 min",
-    classificacao: "14 anos",
-    imagem: "/images/missao-resgate.jpg",
-    sinopse: "Uma equipe precisa realizar uma missão contra o tempo."
+    title: 'Missão Impossível: Resgate',
+    genre: 'Ação',
+    duration: 115,
+    rating: '14',
+    synopsis: 'Uma equipe precisa realizar uma missão contra o tempo.',
+    poster: '/images/missao-resgate.jpg',
+    sessions,
   },
   {
     id: 6,
-    titulo: "O Reino Encantado",
-    genero: "Fantasia",
-    duracao: "110 min",
-    classificacao: "Livre",
-    imagem: "/images/reino-encantado.jpg",
-    sinopse: "Uma jovem descobre um reino mágico escondido."
-  }
-];
-
-export default movies;
+    title: 'O Reino Encantado',
+    genre: 'Fantasia',
+    duration: 110,
+    rating: 'L',
+    synopsis: 'Uma jovem descobre um reino mágico escondido.',
+    poster: '/images/reino-encantado.jpg',
+    sessions,
+  },
+]

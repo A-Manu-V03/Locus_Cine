@@ -26,7 +26,9 @@ export function AuthProvider({ children }) {
   const pendingAction = useRef(null)
 
   function startSession(email) {
-    const session = { email }
+    const session = {
+      email: email.trim().toLocaleLowerCase('pt-BR'),
+    }
     localStorage.setItem(SESSION_KEY, JSON.stringify(session))
     sessionStorage.removeItem(GUEST_KEY)
     setUser(session)
@@ -41,19 +43,32 @@ export function AuthProvider({ children }) {
 
   function register(email, password) {
     const users = readJSON(USERS_KEY, [])
-    if (users.some((u) => u.email === email)) {
+    const normalizedEmail = email.trim().toLocaleLowerCase('pt-BR')
+    if (
+      users.some(
+        (u) => u.email?.trim().toLocaleLowerCase('pt-BR') === normalizedEmail,
+      )
+    ) {
       return { ok: false, error: 'Este e-mail já tem cadastro. Tente entrar.' }
     }
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, { email, password }]))
-    startSession(email)
+    localStorage.setItem(
+      USERS_KEY,
+      JSON.stringify([...users, { email: normalizedEmail, password }]),
+    )
+    startSession(normalizedEmail)
     return { ok: true }
   }
 
   function login(email, password) {
     const users = readJSON(USERS_KEY, [])
-    const found = users.find((u) => u.email === email && u.password === password)
+    const normalizedEmail = email.trim().toLocaleLowerCase('pt-BR')
+    const found = users.find(
+      (u) =>
+        u.email?.trim().toLocaleLowerCase('pt-BR') === normalizedEmail &&
+        u.password === password,
+    )
     if (!found) return { ok: false, error: 'E-mail ou senha incorretos.' }
-    startSession(email)
+    startSession(normalizedEmail)
     return { ok: true }
   }
 

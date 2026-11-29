@@ -18,4 +18,12 @@
     @apply bg-fundo text-texto font-sans;
     margin: 0;
   }
+
+  /* Padronização visual dos elementos interativos */
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: 6px;
+  }
 }

@@ -51,7 +51,7 @@ function Header() {
 
               <Link
                 to="/meus-ingressos"
-                className="flex min-h-11 items-center px-2 text-turquesa transition-colors hover:text-texto"
+                className="inline-flex items-center justify-center rounded-[6px] border border-dourado bg-painel px-4 py-2.5 text-sm text-dourado transition-colors duration-200 hover:bg-dourado hover:text-fundo"
               >
                 Meus ingressos
               </Link>
@@ -59,7 +59,7 @@ function Header() {
               <button
                 type="button"
                 onClick={logout}
-                className="min-h-11 cursor-pointer px-2 text-dourado transition-colors hover:text-texto"
+               className="inline-flex items-center justify-center rounded-[6px] border border-dourado bg-painel px-4 py-2.5 text-sm text-dourado transition-colors duration-200 hover:bg-dourado hover:text-fundo"
               >
                 Sair
               </button>
@@ -77,7 +77,7 @@ function Header() {
 
               <Link
                 to="/login"
-                className="flex min-h-11 items-center border border-dourado px-3 py-2 text-dourado transition-colors hover:bg-dourado hover:text-fundo md:px-5"
+                className="inline-flex items-center justify-center rounded-[6px] border border-dourado bg-painel px-4 py-2.5 text-sm text-dourado transition-colors duration-200 hover:bg-dourado hover:text-fundo"
               >
                 Entrar
               </Link>
@@ -87,6 +87,47 @@ function Header() {
 
         </nav>
       </div>
+
+      {/* Faixa ornamental inspirada no meandro grego */}
+      <div
+        aria-hidden="true"
+        className="h-7 w-full overflow-hidden border-b border-dourado/20 text-dourado"
+      >
+        <svg
+          className="h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="meandro-cabecalho"
+              width="40"
+              height="28"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M0 22H34V6H6V16H24V11H12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                opacity="0.8"
+              />
+              <path
+                d="M0 2H40M0 26H40"
+                stroke="currentColor"
+                strokeWidth="0.5"
+                opacity="0.35"
+              />
+            </pattern>
+          </defs>
+
+          <rect
+            width="100%"
+            height="100%"
+            fill="url(#meandro-cabecalho)"
+          />
+        </svg>
+      </div>
+
     </header>
   )
 }
